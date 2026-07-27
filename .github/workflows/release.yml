@@ -19,7 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run package
+      - run: npm run release:artifacts
       - name: Validate tag
         shell: bash
         run: |
@@ -29,7 +29,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >-
           gh release create "$GITHUB_REF_NAME"
-          release/mini-kraken.zip
+          release/*
           module.json
           --generate-notes
           --title "Mini Kraken $GITHUB_REF_NAME"

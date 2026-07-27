@@ -32,7 +32,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "validate": "node scripts/validate-manifest.mjs",
     "test": "npm run lint && npm run typecheck && npm run validate && npm run build && node --test test/*.test.mjs",
-    "package": "npm run build && node scripts/package.mjs"
+    "package": "npm run build && node scripts/package.mjs",
+    "package:contract": "npm pack --pack-destination release",
+    "release:artifacts": "npm run package && npm run package:contract"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.5",
