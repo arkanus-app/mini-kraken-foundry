@@ -1,0 +1,17 @@
+{
+  "MINI_KRAKEN.Title": "Mini Kraken",
+  "MINI_KRAKEN.Open": "Open Mini Kraken",
+  "MINI_KRAKEN.Settings.Width": "Initial width",
+  "MINI_KRAKEN.Settings.Height": "Initial height",
+  "MINI_KRAKEN.Settings.LastView": "Last view",
+  "MINI_KRAKEN.Settings.RollVisibility": "Default roll privacy",
+  "MINI_KRAKEN.Settings.ImportsEnabled": "Allow Mini Kraken imports",
+  "MINI_KRAKEN.Settings.RollsEnabled": "Allow Mini Kraken rolls in chat",
+  "MINI_KRAKEN.RollVisibility.Public": "Public",
+  "MINI_KRAKEN.RollVisibility.Gm": "Private to game masters",
+  "MINI_KRAKEN.RollVisibility.Blind": "Blind to game masters",
+  "MINI_KRAKEN.Errors.Bridge": "Could not connect to Mini Kraken.",
+  "MINI_KRAKEN.Errors.GmRequired": "Only game masters can import materials.",
+  "MINI_KRAKEN.Notifications.Imported": "Material imported from Mini Kraken.",
+  "MINI_KRAKEN.Notifications.RollPublished": "Roll published to chat."
+}
