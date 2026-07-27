@@ -1,0 +1,43 @@
+{
+  "name": "@erpg/foundry-bridge-contract",
+  "version": "1.0.0",
+  "description": "Integração oficial da Mini Kraken com Foundry VTT e contrato público do bridge.",
+  "license": "MPL-2.0",
+  "type": "module",
+  "main": "./contract/index.js",
+  "types": "./contract/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./contract/index.d.ts",
+      "default": "./contract/index.js"
+    }
+  },
+  "files": [
+    "contract"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Arkanus-app/mini-kraken-foundry.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Arkanus-app/mini-kraken-foundry/issues"
+  },
+  "homepage": "https://github.com/Arkanus-app/mini-kraken-foundry#readme",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "biome lint src scripts test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "validate": "node scripts/validate-manifest.mjs",
+    "test": "npm run lint && npm run typecheck && npm run validate && npm run build && node --test test/*.test.mjs",
+    "package": "npm run build && node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.5",
+    "archiver": "^8.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "~5.9.3"
+  }
+}

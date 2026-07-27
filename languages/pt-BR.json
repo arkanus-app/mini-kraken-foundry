@@ -1,0 +1,17 @@
+{
+  "MINI_KRAKEN.Title": "Mini Kraken",
+  "MINI_KRAKEN.Open": "Abrir Mini Kraken",
+  "MINI_KRAKEN.Settings.Width": "Largura inicial",
+  "MINI_KRAKEN.Settings.Height": "Altura inicial",
+  "MINI_KRAKEN.Settings.LastView": "Última tela",
+  "MINI_KRAKEN.Settings.RollVisibility": "Privacidade padrão das rolagens",
+  "MINI_KRAKEN.Settings.ImportsEnabled": "Permitir importações do Mini Kraken",
+  "MINI_KRAKEN.Settings.RollsEnabled": "Permitir rolagens do Mini Kraken no chat",
+  "MINI_KRAKEN.RollVisibility.Public": "Pública",
+  "MINI_KRAKEN.RollVisibility.Gm": "Privada para mestres",
+  "MINI_KRAKEN.RollVisibility.Blind": "Oculta para mestres",
+  "MINI_KRAKEN.Errors.Bridge": "Não foi possível conectar ao Mini Kraken.",
+  "MINI_KRAKEN.Errors.GmRequired": "Somente mestres podem importar materiais.",
+  "MINI_KRAKEN.Notifications.Imported": "Material importado do Mini Kraken.",
+  "MINI_KRAKEN.Notifications.RollPublished": "Rolagem publicada no chat."
+}

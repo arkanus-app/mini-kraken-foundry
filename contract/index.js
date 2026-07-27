@@ -1,0 +1,88 @@
+export const FOUNDRY_BRIDGE_VERSION = 1;
+export const FOUNDRY_BRIDGE_INIT_TYPE = "mini-kraken:bridge-init";
+export const FOUNDRY_BRIDGE_MAX_FILE_BYTES = 50 * 1024 * 1024;
+export const FOUNDRY_BRIDGE_CHUNK_BYTES = 1024 * 1024;
+
+export const FOUNDRY_IMPORT_KINDS = Object.freeze([
+  "handout",
+  "world-entry",
+  "image",
+  "pdf",
+  "video",
+  "audio-track",
+  "audio-effect",
+  "token",
+  "model",
+]);
+
+export const FOUNDRY_ROLL_VISIBILITIES = Object.freeze(["public", "gm", "blind"]);
+
+const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+
+export const createBridgeEnvelope = ({
+  instanceId,
+  nonce,
+  payload,
+  requestId,
+  type,
+}) => ({
+  version: FOUNDRY_BRIDGE_VERSION,
+  type,
+  instanceId,
+  nonce,
+  requestId,
+  payload,
+});
+
+export const isBridgeEnvelope = (value) =>
+  isRecord(value) &&
+  value.version === FOUNDRY_BRIDGE_VERSION &&
+  typeof value.type === "string" &&
+  value.type.length > 0 &&
+  typeof value.instanceId === "string" &&
+  value.instanceId.length > 0 &&
+  typeof value.nonce === "string" &&
+  value.nonce.length >= 16 &&
+  typeof value.requestId === "string" &&
+  value.requestId.length > 0 &&
+  "payload" in value;
+
+export const isFoundryBridgeInitMessage = (value) =>
+  isRecord(value) &&
+  value.type === FOUNDRY_BRIDGE_INIT_TYPE &&
+  value.version === FOUNDRY_BRIDGE_VERSION &&
+  typeof value.instanceId === "string" &&
+  value.instanceId.length > 0 &&
+  typeof value.nonce === "string" &&
+  value.nonce.length >= 16;
+
+export const isFoundryImportKind = (value) =>
+  typeof value === "string" && FOUNDRY_IMPORT_KINDS.includes(value);
+
+export const isFoundryRollVisibility = (value) =>
+  typeof value === "string" && FOUNDRY_ROLL_VISIBILITIES.includes(value);
+
+export const isSafeBridgeFileMetadata = (value) =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  value.id.length > 0 &&
+  typeof value.name === "string" &&
+  value.name.length > 0 &&
+  value.name.length <= 240 &&
+  typeof value.mime === "string" &&
+  value.mime.length > 0 &&
+  Number.isSafeInteger(value.byteLength) &&
+  value.byteLength >= 0 &&
+  value.byteLength <= FOUNDRY_BRIDGE_MAX_FILE_BYTES &&
+  typeof value.sha256 === "string" &&
+  /^[a-f0-9]{64}$/i.test(value.sha256);
+
+export const isFoundryImportManifest = (value) =>
+  isRecord(value) &&
+  typeof value.sourceId === "string" &&
+  value.sourceId.length > 0 &&
+  typeof value.title === "string" &&
+  value.title.trim().length > 0 &&
+  isFoundryImportKind(value.kind) &&
+  Array.isArray(value.files) &&
+  value.files.every(isSafeBridgeFileMetadata);
