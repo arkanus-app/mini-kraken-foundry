@@ -53,7 +53,7 @@ O pacote raiz exporta o contrato JavaScript/TypeScript usado pelas duas pontas:
 
 ```json
 {
-  "@erpg/foundry-bridge-contract": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.2/erpg-foundry-bridge-contract-1.0.2.tgz"
+  "@erpg/foundry-bridge-contract": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.3/erpg-foundry-bridge-contract-1.0.3.tgz"
 }
 ```
 
