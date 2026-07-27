@@ -82,8 +82,9 @@ const registerSettings = () => {
 };
 
 const registerSceneControl = (controls: Record<string, any>) => {
+  const toolName = "miniKraken";
   const tool = {
-    name: "mini-kraken-open",
+    name: toolName,
     title: "MINI_KRAKEN.Open",
     icon: "fa-solid fa-book-open",
     order: Object.keys(controls.tokens?.tools ?? {}).length,
@@ -93,7 +94,7 @@ const registerSceneControl = (controls: Record<string, any>) => {
   };
 
   if (controls.tokens?.tools) {
-    controls.tokens.tools.miniKraken = tool;
+    controls.tokens.tools[toolName] = tool;
     return;
   }
 
@@ -103,7 +104,7 @@ const registerSceneControl = (controls: Record<string, any>) => {
     icon: "fa-solid fa-book-open",
     order: Object.keys(controls).length,
     tools: {
-      open: tool,
+      [toolName]: tool,
     },
   };
 };
