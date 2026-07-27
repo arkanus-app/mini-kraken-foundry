@@ -18,6 +18,7 @@ import {
 } from "@erpg/foundry-bridge-contract";
 import { getConfiguredErpgOrigin, MODULE_ID, SETTINGS } from "./constants";
 import { publishFoundryRoll } from "./chat";
+import { isIframeReadyForBridge } from "./iframe-readiness";
 import { importFoundryMaterial, type ReceivedBridgeFile } from "./imports";
 import { assertSafeImportFile } from "./security";
 
@@ -77,32 +78,48 @@ export class FoundryBridgeSession {
   >();
   private disposed = false;
   private iframe: HTMLIFrameElement | null = null;
+  private iframeLoadListener: (() => void) | null = null;
 
   attach(iframe: HTMLIFrameElement) {
     this.disposePort();
+    this.detachIframeLoadListener();
     this.disposed = false;
     this.iframe = iframe;
+    const targetOrigin = getConfiguredErpgOrigin();
+    let connected = false;
 
     const connect = () => {
-      if (this.disposed || iframe.contentWindow === null) return;
+      const targetWindow = iframe.contentWindow;
+      if (
+        connected ||
+        this.disposed ||
+        this.iframe !== iframe ||
+        !targetWindow ||
+        !isIframeReadyForBridge(iframe, targetOrigin)
+      ) {
+        return;
+      }
+      connected = true;
+      this.detachIframeLoadListener();
       const channel = new MessageChannel();
       this.port = channel.port1;
       this.port.onmessage = (event) => void this.handlePortMessage(event.data);
       this.port.start();
-      iframe.contentWindow.postMessage(
+      targetWindow.postMessage(
         {
           type: FOUNDRY_BRIDGE_INIT_TYPE,
           version: FOUNDRY_BRIDGE_VERSION,
           instanceId: this.instanceId,
           nonce: this.nonce,
         },
-        getConfiguredErpgOrigin(),
+        targetOrigin,
         [channel.port2],
       );
     };
 
-    iframe.addEventListener("load", connect, { once: true });
-    if (iframe.contentDocument?.readyState === "complete") connect();
+    this.iframeLoadListener = connect;
+    iframe.addEventListener("load", connect);
+    connect();
   }
 
   dispose() {
@@ -110,8 +127,16 @@ export class FoundryBridgeSession {
     this.pendingImports.clear();
     this.inFlightRolls.clear();
     this.completedRequests.clear();
+    this.detachIframeLoadListener();
     this.iframe = null;
     this.disposePort();
+  }
+
+  private detachIframeLoadListener() {
+    if (this.iframe && this.iframeLoadListener) {
+      this.iframe.removeEventListener("load", this.iframeLoadListener);
+    }
+    this.iframeLoadListener = null;
   }
 
   private disposePort() {
