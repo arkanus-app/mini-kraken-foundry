@@ -101,6 +101,7 @@ export class FoundryBridgeSession {
       }
       connected = true;
       this.detachIframeLoadListener();
+      iframe.closest("[data-mini-kraken-shell]")?.setAttribute("data-ready", "true");
       const channel = new MessageChannel();
       this.port = channel.port1;
       this.port.onmessage = (event) => void this.handlePortMessage(event.data);
@@ -201,6 +202,7 @@ export class FoundryBridgeSession {
     if (value.type === "bridge.ready") {
       this.send("bridge.capabilities", value.requestId, this.getCapabilities());
       this.iframe?.closest("[data-mini-kraken-shell]")?.setAttribute("data-ready", "true");
+      console.info("Mini Kraken | Embed bridge handshake complete");
       return;
     }
 
