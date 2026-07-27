@@ -1,0 +1,120 @@
+export const FOUNDRY_BRIDGE_VERSION: 1;
+export const FOUNDRY_BRIDGE_INIT_TYPE: "mini-kraken:bridge-init";
+export const FOUNDRY_BRIDGE_MAX_FILE_BYTES: number;
+export const FOUNDRY_BRIDGE_CHUNK_BYTES: number;
+
+export type FoundryImportKind =
+  | "handout"
+  | "world-entry"
+  | "image"
+  | "pdf"
+  | "video"
+  | "audio-track"
+  | "audio-effect"
+  | "token"
+  | "model";
+
+export type FoundryRollVisibility = "public" | "gm" | "blind";
+
+export interface BridgeEnvelopeV1<T = unknown> {
+  version: 1;
+  type: string;
+  instanceId: string;
+  nonce: string;
+  requestId: string;
+  payload: T;
+}
+
+export interface FoundryBridgeInitMessage {
+  type: "mini-kraken:bridge-init";
+  version: 1;
+  instanceId: string;
+  nonce: string;
+}
+
+export interface FoundryBridgeCapabilities {
+  canImport: boolean;
+  canPublishChat: boolean;
+  defaultRollVisibility: FoundryRollVisibility;
+  foundryVersion: string;
+  isGm: boolean;
+  maxFileBytes: number;
+  moduleVersion: string;
+  supportedImportKinds: FoundryImportKind[];
+  supportedRollVisibilities: FoundryRollVisibility[];
+}
+
+export interface FoundryBridgeFileMetadata {
+  id: string;
+  name: string;
+  mime: string;
+  byteLength: number;
+  sha256: string;
+  role?: string;
+  pageIndex?: number;
+  variantId?: string;
+}
+
+export interface FoundryImportManifest {
+  kind: FoundryImportKind;
+  sourceId: string;
+  sourceRevision?: string | number | null;
+  title: string;
+  category?: string | null;
+  publicHtml?: string | null;
+  privateNotes?: string | null;
+  files: FoundryBridgeFileMetadata[];
+}
+
+export interface FoundryImportStartPayload {
+  manifest: FoundryImportManifest;
+}
+
+export interface FoundryImportChunkPayload {
+  fileId: string;
+  offset: number;
+  chunk: ArrayBuffer;
+}
+
+export interface FoundryImportCommitPayload {
+  manifest: FoundryImportManifest;
+}
+
+export interface FoundryRollPayload {
+  rollId: string;
+  sheetId: string;
+  characterName: string;
+  characterPhoto?: string | null;
+  sourceLabel?: string | null;
+  formula: string;
+  resolvedFormula: string;
+  result: number;
+  output: string;
+  visibility: FoundryRollVisibility;
+  timestamp: number;
+}
+
+export interface FoundryOperationResult {
+  ok: boolean;
+  message?: string;
+  documentIds?: string[];
+  paths?: string[];
+}
+
+export const FOUNDRY_IMPORT_KINDS: readonly FoundryImportKind[];
+export const FOUNDRY_ROLL_VISIBILITIES: readonly FoundryRollVisibility[];
+
+export function createBridgeEnvelope<T>(input: {
+  instanceId: string;
+  nonce: string;
+  payload: T;
+  requestId: string;
+  type: string;
+}): BridgeEnvelopeV1<T>;
+
+export function isBridgeEnvelope(value: unknown): value is BridgeEnvelopeV1;
+export function isFoundryBridgeInitMessage(value: unknown): value is FoundryBridgeInitMessage;
+export function isFoundryImportKind(value: unknown): value is FoundryImportKind;
+export function isFoundryRollVisibility(value: unknown): value is FoundryRollVisibility;
+export function isSafeBridgeFileMetadata(value: unknown): value is FoundryBridgeFileMetadata;
+export function isFoundryImportManifest(value: unknown): value is FoundryImportManifest;
