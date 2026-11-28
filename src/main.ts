@@ -1,14 +1,11 @@
-import { MiniKrakenApplication, MiniKrakenSheetApplication } from "./apps";
+import { MiniKrakenSheetApplication } from "./apps";
 import { MODULE_ID, SETTINGS } from "./constants";
 import { isMiniKrakenView, MINI_KRAKEN_VIEWS, openView } from "./views";
 
-let mainApplication: MiniKrakenApplication | null = null;
 const sheetApplications = new Map<string, MiniKrakenSheetApplication>();
 
-const open = (options: { view?: string } = {}) => {
-  mainApplication ??= new MiniKrakenApplication(options);
-  return mainApplication.render({ force: true });
-};
+const open = (options: { view?: string } = {}) =>
+  openView(isMiniKrakenView(options.view) ? options.view : "home");
 
 const openSheet = (sheetId: string) => {
   const normalizedId = String(sheetId ?? "").trim();

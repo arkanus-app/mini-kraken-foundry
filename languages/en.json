@@ -20,5 +20,6 @@
   "MINI_KRAKEN.Views.Storage": "Mini Kraken files",
   "MINI_KRAKEN.Views.World": "Mini Kraken world",
   "MINI_KRAKEN.Views.Animator": "Token animator",
-  "MINI_KRAKEN.Views.TokenCropper": "Token cropper"
+  "MINI_KRAKEN.Views.TokenCropper": "Token cropper",
+  "MINI_KRAKEN.Views.Home": "Mini Kraken home"
 }

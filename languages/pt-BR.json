@@ -20,5 +20,6 @@
   "MINI_KRAKEN.Views.Storage": "Arquivos do Mini Kraken",
   "MINI_KRAKEN.Views.World": "Mundo do Mini Kraken",
   "MINI_KRAKEN.Views.Animator": "Animador de tokens",
-  "MINI_KRAKEN.Views.TokenCropper": "Recortador de tokens"
+  "MINI_KRAKEN.Views.TokenCropper": "Recortador de tokens",
+  "MINI_KRAKEN.Views.Home": "Início do Mini Kraken"
 }

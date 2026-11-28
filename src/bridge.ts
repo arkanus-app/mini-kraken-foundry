@@ -81,6 +81,7 @@ export class FoundryBridgeSession {
   private iframe: HTMLIFrameElement | null = null;
   private iframeLoadListener: (() => void) | null = null;
   private frameReadyListener: ((event: MessageEvent) => void) | null = null;
+  private paired = false;
 
   attach(iframe: HTMLIFrameElement) {
     this.disposePort();
@@ -171,6 +172,14 @@ export class FoundryBridgeSession {
   private disposePort() {
     this.port?.close();
     this.port = null;
+    this.paired = false;
+  }
+
+  /** Sends the ERPG app to one of its routes. False until the bridge is paired. */
+  navigate(path: string) {
+    if (!this.port || !this.paired) return false;
+    this.send("bridge.navigate", randomUuid(), { path });
+    return true;
   }
 
   private send<T>(type: string, requestId: string, payload: T) {
@@ -228,6 +237,7 @@ export class FoundryBridgeSession {
     this.pruneCompletedRequests();
 
     if (value.type === "bridge.ready") {
+      this.paired = true;
       this.send("bridge.capabilities", value.requestId, this.getCapabilities());
       this.iframe?.closest("[data-mini-kraken-shell]")?.setAttribute("data-ready", "true");
       console.info("Mini Kraken | Embed bridge handshake complete");

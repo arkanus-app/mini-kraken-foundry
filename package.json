@@ -1,6 +1,6 @@
 {
   "name": "@erpg/foundry-bridge-contract",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Integração oficial da Mini Kraken com Foundry VTT e contrato público do bridge.",
   "license": "MPL-2.0",
   "type": "module",
