@@ -21,5 +21,6 @@
   "MINI_KRAKEN.Views.World": "Mini Kraken world",
   "MINI_KRAKEN.Views.Animator": "Token animator",
   "MINI_KRAKEN.Views.TokenCropper": "Token cropper",
-  "MINI_KRAKEN.Views.Home": "Mini Kraken home"
+  "MINI_KRAKEN.Views.Home": "Mini Kraken home",
+  "MINI_KRAKEN.RollVisibility.Self": "Only me"
 }

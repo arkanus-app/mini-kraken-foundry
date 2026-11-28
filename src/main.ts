@@ -51,6 +51,7 @@ const registerSettings = () => {
       public: "MINI_KRAKEN.RollVisibility.Public",
       gm: "MINI_KRAKEN.RollVisibility.Gm",
       blind: "MINI_KRAKEN.RollVisibility.Blind",
+      self: "MINI_KRAKEN.RollVisibility.Self",
     },
     default: "public",
   });

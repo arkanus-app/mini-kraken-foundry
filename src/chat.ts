@@ -1,4 +1,9 @@
-import type { FoundryOperationResult, FoundryRollPayload } from "@erpg/foundry-bridge-contract";
+import type {
+  FoundryChatAttachmentPayload,
+  FoundryOperationResult,
+  FoundryRollPayload,
+  FoundryRollVisibility,
+} from "@erpg/foundry-bridge-contract";
 import { IMPORT_SCHEMA_VERSION, MODULE_ID } from "./constants";
 import { escapeHtml } from "./security";
 
@@ -7,12 +12,30 @@ const getGmRecipients = () =>
     .map((user: any) => user.id)
     .filter(Boolean);
 
-const resolveWhisper = (roll: FoundryRollPayload) => {
-  if (roll.visibility === "public") return [];
+const resolveWhisper = (visibility: FoundryRollVisibility) => {
+  if (visibility === "public") return [];
+  if (visibility === "self") return [game.user.id];
   const gmIds = getGmRecipients();
-  if (roll.visibility === "blind") return gmIds;
+  if (visibility === "blind") return gmIds;
   return Array.from(new Set([...gmIds, game.user.id]));
 };
+
+/**
+ * The same roll or attachment can reach Foundry from more than one client (who rolled and the GM
+ * both see it in the campaign): the first message wins, the others return it.
+ */
+const findPublished = (key: "rollId" | "attachmentId", id: string) =>
+  game.messages?.find(
+    (message: any) =>
+      message.flags?.[MODULE_ID]?.roll?.[key] === id ||
+      message.flags?.[MODULE_ID]?.attachment?.[key] === id,
+  );
+
+const alreadyPublished = (message: any): FoundryOperationResult => ({
+  ok: true,
+  message: game.i18n.localize("MINI_KRAKEN.Notifications.RollPublished"),
+  documentIds: [message.id],
+});
 
 const renderRollCard = (roll: FoundryRollPayload) => {
   const portrait = roll.characterPhoto
@@ -42,6 +65,8 @@ export const publishFoundryRoll = async (
   roll: FoundryRollPayload,
 ): Promise<FoundryOperationResult> => {
   if (!game.user) throw new Error("Foundry user is unavailable.");
+  const existing = findPublished("rollId", roll.rollId);
+  if (existing) return alreadyPublished(existing);
 
   const message = await ChatMessage.create({
     user: game.user.id,
@@ -49,7 +74,7 @@ export const publishFoundryRoll = async (
       alias: roll.characterName,
     },
     content: renderRollCard(roll),
-    whisper: resolveWhisper(roll),
+    whisper: resolveWhisper(roll.visibility),
     blind: roll.visibility === "blind",
     flags: {
       [MODULE_ID]: {
@@ -74,4 +99,65 @@ export const publishFoundryRoll = async (
     message: game.i18n.localize("MINI_KRAKEN.Notifications.RollPublished"),
     documentIds: [message.id],
   };
+};
+
+const renderAttachmentMedia = (attachment: FoundryChatAttachmentPayload) => {
+  const url = escapeHtml(attachment.url);
+  const name = escapeHtml(attachment.name);
+  if (attachment.mediaType === "image") {
+    return `<img class="mini-kraken-attachment__media" src="${url}" alt="${name}">`;
+  }
+  if (attachment.mediaType === "video") {
+    return `<video class="mini-kraken-attachment__media" src="${url}" controls muted loop playsinline></video>`;
+  }
+  return `<audio class="mini-kraken-attachment__media" src="${url}" controls></audio>`;
+};
+
+const renderAttachmentCard = (attachment: FoundryChatAttachmentPayload) => {
+  const portrait = attachment.senderPhoto
+    ? `<img class="mini-kraken-roll__portrait" src="${escapeHtml(attachment.senderPhoto)}" alt="">`
+    : "";
+  return `
+    <article class="mini-kraken-roll mini-kraken-attachment">
+      <header class="mini-kraken-roll__header">
+        ${portrait}
+        <div>
+          <strong>${escapeHtml(attachment.senderName)}</strong>
+          <div>Mini Kraken</div>
+        </div>
+      </header>
+      ${renderAttachmentMedia(attachment)}
+      <div class="mini-kraken-attachment__name">${escapeHtml(attachment.name)}</div>
+    </article>
+  `;
+};
+
+export const publishFoundryAttachment = async (
+  attachment: FoundryChatAttachmentPayload,
+): Promise<FoundryOperationResult> => {
+  if (!game.user) throw new Error("Foundry user is unavailable.");
+  const existing = findPublished("attachmentId", attachment.attachmentId);
+  if (existing) return alreadyPublished(existing);
+
+  const message = await ChatMessage.create({
+    user: game.user.id,
+    speaker: { alias: attachment.senderName },
+    content: renderAttachmentCard(attachment),
+    whisper: resolveWhisper(attachment.visibility),
+    flags: {
+      [MODULE_ID]: {
+        schemaVersion: IMPORT_SCHEMA_VERSION,
+        source: "erpg",
+        attachment: {
+          attachmentId: attachment.attachmentId,
+          url: attachment.url,
+          mediaType: attachment.mediaType,
+          visibility: attachment.visibility,
+          timestamp: attachment.timestamp,
+        },
+      },
+    },
+  });
+  if (!message) throw new Error("Foundry did not create the chat message.");
+  return { ok: true, documentIds: [message.id] };
 };
