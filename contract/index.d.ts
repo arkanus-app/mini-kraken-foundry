@@ -118,3 +118,6 @@ export function isFoundryImportKind(value: unknown): value is FoundryImportKind;
 export function isFoundryRollVisibility(value: unknown): value is FoundryRollVisibility;
 export function isSafeBridgeFileMetadata(value: unknown): value is FoundryBridgeFileMetadata;
 export function isFoundryImportManifest(value: unknown): value is FoundryImportManifest;
+
+/** Ping (no data) from the embed frame once it listens for the init message. Since 1.0.4. */
+export const FOUNDRY_BRIDGE_FRAME_READY_TYPE: "mini-kraken:bridge-frame-ready";
