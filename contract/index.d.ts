@@ -38,6 +38,8 @@ export interface FoundryBridgeCapabilities {
   canPublishChat: boolean;
   /** Since 1.0.6; older modules omit it. */
   canPublishAttachments?: boolean;
+  /** Since 1.0.7; older modules omit it. */
+  canPublishCards?: boolean;
   defaultRollVisibility: FoundryRollVisibility;
   foundryVersion: string;
   isGm: boolean;
@@ -144,3 +146,26 @@ export interface FoundryChatAttachmentPayload {
 export function isFoundryChatAttachmentPayload(
   value: unknown,
 ): value is FoundryChatAttachmentPayload;
+
+export type FoundryChatCardKind = "world-card" | "handout" | "resource-card";
+export const FOUNDRY_CHAT_CARD_KINDS: readonly FoundryChatCardKind[];
+
+/**
+ * `chat.card` (since 1.0.7): a world card, a handout shown at the table or a library card sent to
+ * the campaign chat, as a card in the Foundry chat (text and an https image; no private notes).
+ */
+export interface FoundryChatCardPayload {
+  cardId: string;
+  kind: FoundryChatCardKind;
+  title: string;
+  subtitle?: string | null;
+  /** Plain text, at most 600 characters. */
+  summary?: string | null;
+  imageUrl?: string | null;
+  senderName: string;
+  senderPhoto?: string | null;
+  visibility: Exclude<FoundryRollVisibility, "blind">;
+  timestamp: number;
+}
+
+export function isFoundryChatCardPayload(value: unknown): value is FoundryChatCardPayload;

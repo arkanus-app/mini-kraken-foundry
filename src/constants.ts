@@ -1,4 +1,7 @@
 export const MODULE_ID = "mini-kraken";
+
+/** The Mini Kraken logo as an icon class (CSS mask in mini-kraken.css, takes the text color). */
+export const KRAKEN_ICON_CLASS = "mini-kraken-icon";
 export const OFFICIAL_ERPG_ORIGIN = "https://erpg.app";
 export const IMPORT_SCHEMA_VERSION = 1;
 

@@ -1,5 +1,5 @@
 import { MiniKrakenSheetApplication } from "./apps";
-import { MODULE_ID, SETTINGS } from "./constants";
+import { KRAKEN_ICON_CLASS, MODULE_ID, SETTINGS } from "./constants";
 import { isMiniKrakenView, MINI_KRAKEN_VIEWS, openView } from "./views";
 
 const sheetApplications = new Map<string, MiniKrakenSheetApplication>();
@@ -100,7 +100,7 @@ const registerSceneControl = (controls: Record<string, any>) => {
   controls.miniKraken = {
     name: "miniKraken",
     title: "MINI_KRAKEN.Title",
-    icon: "fa-solid fa-book-open",
+    icon: KRAKEN_ICON_CLASS,
     order: Object.keys(controls).length,
     visible: true,
     activeTool: MINI_KRAKEN_VIEWS[0].view,
