@@ -104,3 +104,35 @@
   opacity: 0.75;
   overflow-wrap: anywhere;
 }
+
+/* Mini Kraken logo wherever Foundry draws an icon class (scene controls, window title). */
+.mini-kraken-icon::before {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  -webkit-mask: url("../assets/kraken.svg") center / contain no-repeat;
+  mask: url("../assets/kraken.svg") center / contain no-repeat;
+}
+
+.mini-kraken-mark .mini-kraken-icon::before {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.mini-kraken-card__title {
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
+.mini-kraken-card__subtitle {
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+
+.mini-kraken-card__summary {
+  margin: 0.35rem 0 0;
+  white-space: pre-line;
+}

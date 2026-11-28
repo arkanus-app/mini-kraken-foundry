@@ -21,6 +21,7 @@ archive.pipe(output);
 archive.file(resolve(root, "module.json"), { name: "module.json" });
 archive.directory(resolve(root, "dist"), "dist");
 archive.directory(resolve(root, "styles"), "styles");
+archive.directory(resolve(root, "assets"), "assets");
 archive.directory(resolve(root, "languages"), "languages");
 archive.directory(resolve(root, "templates"), "templates");
 archive.file(resolve(root, "README.md"), { name: "README.md" });

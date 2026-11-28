@@ -120,3 +120,29 @@ export const isFoundryChatAttachmentPayload = (value) =>
   isFoundryRollVisibility(value.visibility) &&
   value.visibility !== "blind" &&
   Number.isFinite(value.timestamp);
+
+// Other campaign chat entries shown in the Foundry chat (since 1.0.7).
+export const FOUNDRY_CHAT_CARD_KINDS = Object.freeze(["world-card", "handout", "resource-card"]);
+
+const isOptionalText = (value, max) =>
+  value === undefined || value === null || (typeof value === "string" && value.length <= max);
+
+export const isFoundryChatCardPayload = (value) =>
+  isRecord(value) &&
+  typeof value.cardId === "string" &&
+  value.cardId.length > 0 &&
+  value.cardId.length <= 160 &&
+  FOUNDRY_CHAT_CARD_KINDS.includes(value.kind) &&
+  typeof value.title === "string" &&
+  value.title.trim().length > 0 &&
+  value.title.length <= 240 &&
+  isOptionalText(value.subtitle, 120) &&
+  isOptionalText(value.summary, 600) &&
+  (value.imageUrl === undefined || value.imageUrl === null || isHttpsUrl(value.imageUrl)) &&
+  typeof value.senderName === "string" &&
+  value.senderName.trim().length > 0 &&
+  value.senderName.length <= 200 &&
+  (value.senderPhoto === undefined || value.senderPhoto === null || isHttpsUrl(value.senderPhoto)) &&
+  isFoundryRollVisibility(value.visibility) &&
+  value.visibility !== "blind" &&
+  Number.isFinite(value.timestamp);

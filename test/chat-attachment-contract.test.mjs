@@ -35,3 +35,29 @@ test("refuses unsafe or blind attachments", () => {
   assert.equal(isFoundryChatAttachmentPayload(attachment({ visibility: "blind" })), false);
   assert.equal(isFoundryChatAttachmentPayload(attachment({ senderName: " " })), false);
 });
+
+import { isFoundryChatCardPayload } from "@erpg/foundry-bridge-contract";
+
+const card = (overrides = {}) => ({
+  cardId: "world-card:1",
+  kind: "world-card",
+  title: "A Cripta",
+  summary: "Um lugar úmido.",
+  imageUrl: "https://cdn.erpg.app/cover.webp",
+  senderName: "Mestre",
+  visibility: "public",
+  timestamp: 1_800_000_000_000,
+  ...overrides,
+});
+
+test("validates a chat card", () => {
+  assert.equal(isFoundryChatCardPayload(card()), true);
+  assert.equal(isFoundryChatCardPayload(card({ kind: "handout", visibility: "gm" })), true);
+});
+
+test("refuses unknown kinds, blind cards and unsafe images", () => {
+  assert.equal(isFoundryChatCardPayload(card({ kind: "note" })), false);
+  assert.equal(isFoundryChatCardPayload(card({ visibility: "blind" })), false);
+  assert.equal(isFoundryChatCardPayload(card({ imageUrl: "data:image/png;base64,AAA" })), false);
+  assert.equal(isFoundryChatCardPayload(card({ summary: "x".repeat(601) })), false);
+});

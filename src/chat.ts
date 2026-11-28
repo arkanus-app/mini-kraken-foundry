@@ -1,5 +1,6 @@
 import type {
   FoundryChatAttachmentPayload,
+  FoundryChatCardPayload,
   FoundryOperationResult,
   FoundryRollPayload,
   FoundryRollVisibility,
@@ -24,11 +25,12 @@ const resolveWhisper = (visibility: FoundryRollVisibility) => {
  * The same roll or attachment can reach Foundry from more than one client (who rolled and the GM
  * both see it in the campaign): the first message wins, the others return it.
  */
-const findPublished = (key: "rollId" | "attachmentId", id: string) =>
+const findPublished = (key: "rollId" | "attachmentId" | "cardId", id: string) =>
   game.messages?.find(
     (message: any) =>
       message.flags?.[MODULE_ID]?.roll?.[key] === id ||
-      message.flags?.[MODULE_ID]?.attachment?.[key] === id,
+      message.flags?.[MODULE_ID]?.attachment?.[key] === id ||
+      message.flags?.[MODULE_ID]?.card?.[key] === id,
   );
 
 const alreadyPublished = (message: any): FoundryOperationResult => ({
@@ -154,6 +156,71 @@ export const publishFoundryAttachment = async (
           mediaType: attachment.mediaType,
           visibility: attachment.visibility,
           timestamp: attachment.timestamp,
+        },
+      },
+    },
+  });
+  if (!message) throw new Error("Foundry did not create the chat message.");
+  return { ok: true, documentIds: [message.id] };
+};
+
+const CARD_KIND_LABEL: Record<FoundryChatCardPayload["kind"], string> = {
+  "world-card": "MINI_KRAKEN.Chat.WorldCard",
+  handout: "MINI_KRAKEN.Chat.Handout",
+  "resource-card": "MINI_KRAKEN.Chat.ResourceCard",
+};
+
+const renderChatCard = (card: FoundryChatCardPayload) => {
+  const portrait = card.senderPhoto
+    ? `<img class="mini-kraken-roll__portrait" src="${escapeHtml(card.senderPhoto)}" alt="">`
+    : "";
+  const image = card.imageUrl
+    ? `<img class="mini-kraken-attachment__media" src="${escapeHtml(card.imageUrl)}" alt="">`
+    : "";
+  const subtitle = card.subtitle
+    ? `<div class="mini-kraken-card__subtitle">${escapeHtml(card.subtitle)}</div>`
+    : "";
+  const summary = card.summary
+    ? `<p class="mini-kraken-card__summary">${escapeHtml(card.summary)}</p>`
+    : "";
+  return `
+    <article class="mini-kraken-roll mini-kraken-card">
+      <header class="mini-kraken-roll__header">
+        ${portrait}
+        <div>
+          <strong>${escapeHtml(card.senderName)}</strong>
+          <div>${escapeHtml(game.i18n.localize(CARD_KIND_LABEL[card.kind]))}</div>
+        </div>
+      </header>
+      ${image}
+      <div class="mini-kraken-card__title">${escapeHtml(card.title)}</div>
+      ${subtitle}
+      ${summary}
+    </article>
+  `;
+};
+
+export const publishFoundryCard = async (
+  card: FoundryChatCardPayload,
+): Promise<FoundryOperationResult> => {
+  if (!game.user) throw new Error("Foundry user is unavailable.");
+  const existing = findPublished("cardId", card.cardId);
+  if (existing) return alreadyPublished(existing);
+
+  const message = await ChatMessage.create({
+    user: game.user.id,
+    speaker: { alias: card.senderName },
+    content: renderChatCard(card),
+    whisper: resolveWhisper(card.visibility),
+    flags: {
+      [MODULE_ID]: {
+        schemaVersion: IMPORT_SCHEMA_VERSION,
+        source: "erpg",
+        card: {
+          cardId: card.cardId,
+          kind: card.kind,
+          visibility: card.visibility,
+          timestamp: card.timestamp,
         },
       },
     },

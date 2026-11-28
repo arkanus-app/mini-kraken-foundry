@@ -21,7 +21,8 @@ usuário conecta sua própria conta pelo código exibido na janela incorporada.
 
 ## Permissões e privacidade
 
-- Jogadores podem abrir fichas e publicar rolagens. As rolagens e os anexos da campanha aberta na
+- Jogadores podem abrir fichas e publicar rolagens. As rolagens, os anexos, as cartas do Mundo, os handouts mostrados e
+  as cartas enviadas no chat da campanha aberta na
   janela da Mini Kraken também aparecem no chat, com a privacidade de cada um (pública, mestre,
   oculta ou só para quem rolou).
 - Apenas mestres podem importar Journals, Playlists e arquivos.
@@ -58,7 +59,7 @@ O pacote raiz exporta o contrato JavaScript/TypeScript usado pelas duas pontas:
 
 ```json
 {
-  "@erpg/foundry-bridge-contract": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.6/erpg-foundry-bridge-contract-1.0.6.tgz"
+  "@erpg/foundry-bridge-contract": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.7/erpg-foundry-bridge-contract-1.0.7.tgz"
 }
 ```
 
