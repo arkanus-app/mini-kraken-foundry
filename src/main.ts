@@ -1,5 +1,6 @@
 import { MiniKrakenApplication, MiniKrakenSheetApplication } from "./apps";
 import { MODULE_ID, SETTINGS } from "./constants";
+import { isMiniKrakenView, MINI_KRAKEN_VIEWS, openView } from "./views";
 
 let mainApplication: MiniKrakenApplication | null = null;
 const sheetApplications = new Map<string, MiniKrakenSheetApplication>();
@@ -81,31 +82,31 @@ const registerSettings = () => {
   });
 };
 
+/**
+ * Own group in the scene controls, one button per area: each opens its own window. Verified on
+ * v14 build 367: a group without a canvas layer only shows its tools.
+ */
 const registerSceneControl = (controls: Record<string, any>) => {
-  const toolName = "miniKraken";
-  const tool = {
-    name: toolName,
-    title: "MINI_KRAKEN.Open",
-    icon: "fa-solid fa-book-open",
-    order: Object.keys(controls.tokens?.tools ?? {}).length,
-    button: true,
-    visible: true,
-    onChange: () => open(),
-  };
-
-  if (controls.tokens?.tools) {
-    controls.tokens.tools[toolName] = tool;
-    return;
-  }
-
-  controls["mini-kraken"] = {
-    name: "mini-kraken",
+  const tools: Record<string, unknown> = {};
+  MINI_KRAKEN_VIEWS.forEach((entry, order) => {
+    tools[entry.view] = {
+      name: entry.view,
+      title: entry.label,
+      icon: entry.icon,
+      order,
+      button: true,
+      visible: true,
+      onChange: () => void openView(entry.view),
+    };
+  });
+  controls.miniKraken = {
+    name: "miniKraken",
     title: "MINI_KRAKEN.Title",
     icon: "fa-solid fa-book-open",
     order: Object.keys(controls).length,
-    tools: {
-      [toolName]: tool,
-    },
+    visible: true,
+    activeTool: MINI_KRAKEN_VIEWS[0].view,
+    tools,
   };
 };
 
@@ -124,6 +125,10 @@ Hooks.once("init", () => {
   if (module) {
     module.api = {
       open,
+      openView: (view: string) => {
+        if (!isMiniKrakenView(view)) throw new Error(`Unknown Mini Kraken view: ${view}`);
+        return openView(view);
+      },
       openSheet,
     };
   }

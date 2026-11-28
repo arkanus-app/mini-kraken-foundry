@@ -126,7 +126,8 @@ const SAFE_MIME_BY_KIND: Record<FoundryImportKind, Set<string>> = {
     "audio/wav",
     "audio/x-wav",
   ]),
-  token: new Set(["image/jpeg", "image/png", "image/webp"]),
+  // WebM: animated tokens from the token animator.
+  token: new Set(["image/jpeg", "image/png", "image/webp", "video/webm"]),
   model: new Set(["model/gltf-binary", "application/octet-stream"]),
 };
 
@@ -138,7 +139,7 @@ const SAFE_EXTENSIONS_BY_KIND: Record<FoundryImportKind, Set<string>> = {
   video: new Set(["mov", "mp4", "webm"]),
   "audio-track": new Set(["aac", "flac", "m4a", "mp3", "ogg", "wav"]),
   "audio-effect": new Set(["aac", "flac", "m4a", "mp3", "ogg", "wav"]),
-  token: new Set(["jpg", "jpeg", "png", "webp"]),
+  token: new Set(["jpg", "jpeg", "png", "webp", "webm"]),
   model: new Set(["glb"]),
 };
 

@@ -86,3 +86,7 @@ export const isFoundryImportManifest = (value) =>
   isFoundryImportKind(value.kind) &&
   Array.isArray(value.files) &&
   value.files.every(isSafeBridgeFileMetadata);
+
+// Frames ping their parent once their listener exists; the parent then sends its init message.
+// The frame's `load` event can fire before that, so pairing only on `load` loses the init.
+export const FOUNDRY_BRIDGE_FRAME_READY_TYPE = "mini-kraken:bridge-frame-ready";

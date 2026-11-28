@@ -1,5 +1,6 @@
 import {
   createBridgeEnvelope,
+  FOUNDRY_BRIDGE_FRAME_READY_TYPE,
   FOUNDRY_BRIDGE_INIT_TYPE,
   FOUNDRY_BRIDGE_MAX_FILE_BYTES,
   FOUNDRY_BRIDGE_VERSION,
@@ -79,10 +80,12 @@ export class FoundryBridgeSession {
   private disposed = false;
   private iframe: HTMLIFrameElement | null = null;
   private iframeLoadListener: (() => void) | null = null;
+  private frameReadyListener: ((event: MessageEvent) => void) | null = null;
 
   attach(iframe: HTMLIFrameElement) {
     this.disposePort();
     this.detachIframeLoadListener();
+    this.detachFrameReadyListener();
     this.disposed = false;
     this.iframe = iframe;
     const targetOrigin = getConfiguredErpgOrigin();
@@ -118,6 +121,25 @@ export class FoundryBridgeSession {
       );
     };
 
+    // The frame pings once it listens. `load` can come first and lose the init, and a frame that
+    // reloaded needs a new channel: every ping pairs again.
+    const onFrameReady = (event: MessageEvent) => {
+      if (
+        this.disposed ||
+        this.iframe !== iframe ||
+        event.source !== iframe.contentWindow ||
+        event.origin !== targetOrigin ||
+        (event.data as { type?: unknown })?.type !== FOUNDRY_BRIDGE_FRAME_READY_TYPE
+      ) {
+        return;
+      }
+      this.disposePort();
+      connected = false;
+      connect();
+    };
+    window.addEventListener("message", onFrameReady);
+    this.frameReadyListener = onFrameReady;
+
     this.iframeLoadListener = connect;
     iframe.addEventListener("load", connect);
     connect();
@@ -129,6 +151,7 @@ export class FoundryBridgeSession {
     this.inFlightRolls.clear();
     this.completedRequests.clear();
     this.detachIframeLoadListener();
+    this.detachFrameReadyListener();
     this.iframe = null;
     this.disposePort();
   }
@@ -138,6 +161,11 @@ export class FoundryBridgeSession {
       this.iframe.removeEventListener("load", this.iframeLoadListener);
     }
     this.iframeLoadListener = null;
+  }
+
+  private detachFrameReadyListener() {
+    if (this.frameReadyListener) window.removeEventListener("message", this.frameReadyListener);
+    this.frameReadyListener = null;
   }
 
   private disposePort() {
@@ -208,7 +236,7 @@ export class FoundryBridgeSession {
 
     if (value.type === "bridge.route") {
       const pathname = String((value.payload as { pathname?: unknown })?.pathname ?? "");
-      const route = pathname.match(/\/embed\/foundry\/(characters|handouts|world|storage)/)?.[1];
+      const route = pathname.match(/\/embed\/foundry\/(characters|handouts|library|world|storage)/)?.[1];
       if (route) await game.settings.set(MODULE_ID, SETTINGS.lastView, route);
       return;
     }

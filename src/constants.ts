@@ -26,6 +26,15 @@ export const getConfiguredErpgOrigin = () => {
   }
 };
 
+/**
+ * `window`: the frame shows one area without the ERPG tab bar (it is named
+ * `WINDOW_FRAME_NAME`); the Foundry window title and the scene controls do the navigation.
+ */
+export type EmbedLayout = "tabs" | "window";
+
+/** Frame name of a single-area window; the ERPG embed hides its tab bar for it. */
+export const WINDOW_FRAME_NAME = "mini-kraken-window";
+
 export const buildEmbedUrl = (path = "") => {
   const origin = getConfiguredErpgOrigin();
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;

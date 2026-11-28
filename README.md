@@ -13,7 +13,9 @@ Use o manifesto da versão mais recente:
 
 `https://github.com/Arkanus-app/mini-kraken-foundry/releases/latest/download/module.json`
 
-Ative o módulo no mundo e abra a Mini Kraken pelo controle de cena ou pelo atalho `Alt+K`. Cada
+Ative o módulo no mundo. O grupo **Mini Kraken** nos controles de cena tem um botão por área (fichas,
+documentos, biblioteca, arquivos, mundo, animador e recortador de tokens), cada uma na sua janela;
+o atalho `Alt+K` abre a janela com abas. Cada
 usuário conecta sua própria conta pelo código exibido na janela incorporada.
 
 ## Permissões e privacidade
@@ -27,7 +29,7 @@ usuário conecta sua própria conta pelo código exibido na janela incorporada.
 
 ## Formatos
 
-Imagens, PDF e vídeo viram páginas de Journal. Áudio vira `PlaylistSound`. Tokens e GLB são
+Imagens, PDF e vídeo viram páginas de Journal. Áudio vira `PlaylistSound`. Tokens (imagem ou WebM animado) e GLB são
 armazenados como arquivos reutilizáveis pelo FilePicker. O módulo não converte fichas em Actor,
 Scene ou Token.
 
@@ -53,7 +55,7 @@ O pacote raiz exporta o contrato JavaScript/TypeScript usado pelas duas pontas:
 
 ```json
 {
-  "@erpg/foundry-bridge-contract": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.3/erpg-foundry-bridge-contract-1.0.3.tgz"
+  "@erpg/foundry-bridge-contract": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.4/erpg-foundry-bridge-contract-1.0.4.tgz"
 }
 ```
 

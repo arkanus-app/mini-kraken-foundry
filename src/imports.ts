@@ -34,6 +34,26 @@ const MIME_EXTENSION: Record<string, string> = {
 const getPersistentFilePicker = () =>
   foundry?.applications?.apps?.FilePicker ?? foundry?.applications?.api?.FilePicker;
 
+const createdDirectories = new Set<string>();
+
+/**
+ * `uploadPersistent` writes to `modules/<id>/storage/<path>` but does not create the folders:
+ * without them every upload failed with "Target directory … does not exist".
+ */
+const ensurePersistentDirectory = async (FilePicker: any, path: string) => {
+  let current = `modules/${MODULE_ID}/storage`;
+  for (const segment of path.split("/").filter(Boolean)) {
+    current = `${current}/${segment}`;
+    if (createdDirectories.has(current)) continue;
+    try {
+      await FilePicker.createDirectory("data", current, {});
+    } catch (error) {
+      if (!String((error as Error)?.message ?? error).includes("EEXIST")) throw error;
+    }
+    createdDirectories.add(current);
+  }
+};
+
 const assertAudioDurationLimit = async (file: ReceivedBridgeFile) => {
   const blob = new Blob([file.bytes.buffer as ArrayBuffer], { type: file.metadata.mime });
   const objectUrl = URL.createObjectURL(blob);
@@ -97,6 +117,7 @@ const uploadBridgeFile = async (
   const file = new File([received.bytes.buffer as ArrayBuffer], filename, {
     type: received.metadata.mime,
   });
+  await ensurePersistentDirectory(FilePicker, path);
   const result = await FilePicker.uploadPersistent(
     MODULE_ID,
     path,
