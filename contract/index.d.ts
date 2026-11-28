@@ -14,7 +14,8 @@ export type FoundryImportKind =
   | "token"
   | "model";
 
-export type FoundryRollVisibility = "public" | "gm" | "blind";
+/** `self` since 1.0.6: only the Foundry user who rolled. */
+export type FoundryRollVisibility = "public" | "gm" | "blind" | "self";
 
 export interface BridgeEnvelopeV1<T = unknown> {
   version: 1;
@@ -35,6 +36,8 @@ export interface FoundryBridgeInitMessage {
 export interface FoundryBridgeCapabilities {
   canImport: boolean;
   canPublishChat: boolean;
+  /** Since 1.0.6; older modules omit it. */
+  canPublishAttachments?: boolean;
   defaultRollVisibility: FoundryRollVisibility;
   foundryVersion: string;
   isGm: boolean;
@@ -121,3 +124,23 @@ export function isFoundryImportManifest(value: unknown): value is FoundryImportM
 
 /** Ping (no data) from the embed frame once it listens for the init message. Since 1.0.4. */
 export const FOUNDRY_BRIDGE_FRAME_READY_TYPE: "mini-kraken:bridge-frame-ready";
+
+export type FoundryChatAttachmentMedia = "image" | "video" | "audio";
+export const FOUNDRY_CHAT_ATTACHMENT_MEDIA: readonly FoundryChatAttachmentMedia[];
+
+/** `chat.attachment` (since 1.0.6): a campaign attachment shown in the Foundry chat. */
+export interface FoundryChatAttachmentPayload {
+  attachmentId: string;
+  name: string;
+  /** https only; the file stays on the ERPG CDN. */
+  url: string;
+  mediaType: FoundryChatAttachmentMedia;
+  senderName: string;
+  senderPhoto?: string | null;
+  visibility: Exclude<FoundryRollVisibility, "blind">;
+  timestamp: number;
+}
+
+export function isFoundryChatAttachmentPayload(
+  value: unknown,
+): value is FoundryChatAttachmentPayload;
