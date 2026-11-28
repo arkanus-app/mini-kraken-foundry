@@ -13,5 +13,12 @@
   "MINI_KRAKEN.Errors.Bridge": "Não foi possível conectar ao Mini Kraken.",
   "MINI_KRAKEN.Errors.GmRequired": "Somente mestres podem importar materiais.",
   "MINI_KRAKEN.Notifications.Imported": "Material importado do Mini Kraken.",
-  "MINI_KRAKEN.Notifications.RollPublished": "Rolagem publicada no chat."
+  "MINI_KRAKEN.Notifications.RollPublished": "Rolagem publicada no chat.",
+  "MINI_KRAKEN.Views.Characters": "Fichas do Mini Kraken",
+  "MINI_KRAKEN.Views.Handouts": "Documentos do Mini Kraken",
+  "MINI_KRAKEN.Views.Library": "Biblioteca do Mini Kraken",
+  "MINI_KRAKEN.Views.Storage": "Arquivos do Mini Kraken",
+  "MINI_KRAKEN.Views.World": "Mundo do Mini Kraken",
+  "MINI_KRAKEN.Views.Animator": "Animador de tokens",
+  "MINI_KRAKEN.Views.TokenCropper": "Recortador de tokens"
 }
