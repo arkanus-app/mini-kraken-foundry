@@ -7,6 +7,7 @@ import {
   FOUNDRY_IMPORT_KINDS,
   FOUNDRY_ROLL_VISIBILITIES,
   isBridgeEnvelope,
+  isFoundryChatAttachmentPayload,
   isFoundryImportManifest,
   isFoundryRollVisibility,
   type BridgeEnvelopeV1,
@@ -18,7 +19,7 @@ import {
   type FoundryRollPayload,
 } from "@erpg/foundry-bridge-contract";
 import { getConfiguredErpgOrigin, MODULE_ID, SETTINGS } from "./constants";
-import { publishFoundryRoll } from "./chat";
+import { publishFoundryAttachment, publishFoundryRoll } from "./chat";
 import { isIframeReadyForBridge } from "./iframe-readiness";
 import { importFoundryMaterial, type ReceivedBridgeFile } from "./imports";
 import { assertSafeImportFile } from "./security";
@@ -73,7 +74,7 @@ export class FoundryBridgeSession {
     string,
     {
       completedAt: number;
-      type: "import.completed" | "roll.completed";
+      type: "import.completed" | "roll.completed" | "chat.attachment.completed";
       payload: FoundryOperationResult;
     }
   >();
@@ -208,6 +209,8 @@ export class FoundryBridgeSession {
     return {
       canImport:
         Boolean(game.user?.isGM) && game.settings.get(MODULE_ID, SETTINGS.importsEnabled) !== false,
+      canPublishAttachments:
+        Boolean(game.user) && game.settings.get(MODULE_ID, SETTINGS.rollsEnabled) !== false,
       canPublishChat:
         Boolean(game.user) && game.settings.get(MODULE_ID, SETTINGS.rollsEnabled) !== false,
       defaultRollVisibility,
@@ -272,9 +275,15 @@ export class FoundryBridgeSession {
         } satisfies FoundryOperationResult);
       } else if (value.type === "roll.publish") {
         await this.publishRoll(value.requestId, value.payload as FoundryRollPayload);
+      } else if (value.type === "chat.attachment") {
+        await this.publishAttachment(value.requestId, value.payload);
       }
     } catch (error) {
-      const operation = value.type.startsWith("roll.") ? "roll" : "import";
+      const operation = value.type.startsWith("roll.")
+        ? "roll"
+        : value.type.startsWith("chat.")
+          ? "chat.attachment"
+          : "import";
       this.pendingImports.delete(value.requestId);
       this.send(`${operation}.failed`, value.requestId, {
         ok: false,
@@ -353,6 +362,20 @@ export class FoundryBridgeSession {
       payload: result,
     });
     this.send("import.completed", requestId, result);
+  }
+
+  private async publishAttachment(requestId: string, payload: unknown) {
+    if (game.settings.get(MODULE_ID, SETTINGS.rollsEnabled) === false) {
+      throw new Error("Mini Kraken chat messages are disabled in this world.");
+    }
+    if (!isFoundryChatAttachmentPayload(payload)) throw new Error("Invalid attachment payload.");
+    const result = await publishFoundryAttachment(payload);
+    this.completedRequests.set(requestId, {
+      completedAt: Date.now(),
+      type: "chat.attachment.completed",
+      payload: result,
+    });
+    this.send("chat.attachment.completed", requestId, result);
   }
 
   private async publishRoll(requestId: string, roll: FoundryRollPayload) {
