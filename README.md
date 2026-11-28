@@ -13,9 +13,10 @@ Use o manifesto da versão mais recente:
 
 `https://github.com/Arkanus-app/mini-kraken-foundry/releases/latest/download/module.json`
 
-Ative o módulo no mundo. O grupo **Mini Kraken** nos controles de cena tem um botão por área (fichas,
-documentos, biblioteca, arquivos, mundo, animador e recortador de tokens), cada uma na sua janela;
-o atalho `Alt+K` abre a janela com abas. Cada
+Ative o módulo no mundo. O atalho `Alt+K` abre a Mini Kraken numa janela, com a interface completa
+do ERPG (a mesa virtual fica desativada). O grupo **Mini Kraken** nos controles de cena traz atalhos
+para as áreas mais usadas: fichas, documentos, biblioteca, arquivos, mundo, animador e recortador
+de tokens. Cada
 usuário conecta sua própria conta pelo código exibido na janela incorporada.
 
 ## Permissões e privacidade
@@ -55,7 +56,7 @@ O pacote raiz exporta o contrato JavaScript/TypeScript usado pelas duas pontas:
 
 ```json
 {
-  "@erpg/foundry-bridge-contract": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.4/erpg-foundry-bridge-contract-1.0.4.tgz"
+  "@erpg/foundry-bridge-contract": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.5/erpg-foundry-bridge-contract-1.0.5.tgz"
 }
 ```
 

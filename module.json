@@ -2,7 +2,7 @@
   "id": "mini-kraken",
   "title": "Mini Kraken",
   "description": "Use suas fichas e envie materiais do ERPG para o Foundry VTT.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "authors": [
     {
       "name": "ERPG",
@@ -34,6 +34,6 @@
   ],
   "persistentStorage": true,
   "manifest": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/latest/download/module.json",
-  "download": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.4/mini-kraken.zip",
+  "download": "https://github.com/Arkanus-app/mini-kraken-foundry/releases/download/v1.0.5/mini-kraken.zip",
   "url": "https://github.com/Arkanus-app/mini-kraken-foundry"
 }
