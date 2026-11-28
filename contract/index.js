@@ -15,7 +15,8 @@ export const FOUNDRY_IMPORT_KINDS = Object.freeze([
   "model",
 ]);
 
-export const FOUNDRY_ROLL_VISIBILITIES = Object.freeze(["public", "gm", "blind"]);
+// "self" since 1.0.6: only the Foundry user who rolled sees it.
+export const FOUNDRY_ROLL_VISIBILITIES = Object.freeze(["public", "gm", "blind", "self"]);
 
 const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -90,3 +91,32 @@ export const isFoundryImportManifest = (value) =>
 // Frames ping their parent once their listener exists; the parent then sends its init message.
 // The frame's `load` event can fire before that, so pairing only on `load` loses the init.
 export const FOUNDRY_BRIDGE_FRAME_READY_TYPE = "mini-kraken:bridge-frame-ready";
+
+// Campaign attachments shown in the Foundry chat (since 1.0.6).
+export const FOUNDRY_CHAT_ATTACHMENT_MEDIA = Object.freeze(["image", "video", "audio"]);
+
+const isHttpsUrl = (value) => {
+  if (typeof value !== "string" || value.length > 2048) return false;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+export const isFoundryChatAttachmentPayload = (value) =>
+  isRecord(value) &&
+  typeof value.attachmentId === "string" &&
+  value.attachmentId.length > 0 &&
+  value.attachmentId.length <= 128 &&
+  typeof value.name === "string" &&
+  value.name.length <= 240 &&
+  isHttpsUrl(value.url) &&
+  FOUNDRY_CHAT_ATTACHMENT_MEDIA.includes(value.mediaType) &&
+  typeof value.senderName === "string" &&
+  value.senderName.trim().length > 0 &&
+  value.senderName.length <= 200 &&
+  (value.senderPhoto === undefined || value.senderPhoto === null || isHttpsUrl(value.senderPhoto)) &&
+  isFoundryRollVisibility(value.visibility) &&
+  value.visibility !== "blind" &&
+  Number.isFinite(value.timestamp);
