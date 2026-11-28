@@ -8,6 +8,7 @@ import {
   FOUNDRY_ROLL_VISIBILITIES,
   isBridgeEnvelope,
   isFoundryChatAttachmentPayload,
+  isFoundryChatCardPayload,
   isFoundryImportManifest,
   isFoundryRollVisibility,
   type BridgeEnvelopeV1,
@@ -19,7 +20,7 @@ import {
   type FoundryRollPayload,
 } from "@erpg/foundry-bridge-contract";
 import { getConfiguredErpgOrigin, MODULE_ID, SETTINGS } from "./constants";
-import { publishFoundryAttachment, publishFoundryRoll } from "./chat";
+import { publishFoundryAttachment, publishFoundryCard, publishFoundryRoll } from "./chat";
 import { isIframeReadyForBridge } from "./iframe-readiness";
 import { importFoundryMaterial, type ReceivedBridgeFile } from "./imports";
 import { assertSafeImportFile } from "./security";
@@ -74,7 +75,11 @@ export class FoundryBridgeSession {
     string,
     {
       completedAt: number;
-      type: "import.completed" | "roll.completed" | "chat.attachment.completed";
+      type:
+        | "import.completed"
+        | "roll.completed"
+        | "chat.attachment.completed"
+        | "chat.card.completed";
       payload: FoundryOperationResult;
     }
   >();
@@ -211,6 +216,8 @@ export class FoundryBridgeSession {
         Boolean(game.user?.isGM) && game.settings.get(MODULE_ID, SETTINGS.importsEnabled) !== false,
       canPublishAttachments:
         Boolean(game.user) && game.settings.get(MODULE_ID, SETTINGS.rollsEnabled) !== false,
+      canPublishCards:
+        Boolean(game.user) && game.settings.get(MODULE_ID, SETTINGS.rollsEnabled) !== false,
       canPublishChat:
         Boolean(game.user) && game.settings.get(MODULE_ID, SETTINGS.rollsEnabled) !== false,
       defaultRollVisibility,
@@ -277,12 +284,14 @@ export class FoundryBridgeSession {
         await this.publishRoll(value.requestId, value.payload as FoundryRollPayload);
       } else if (value.type === "chat.attachment") {
         await this.publishAttachment(value.requestId, value.payload);
+      } else if (value.type === "chat.card") {
+        await this.publishCard(value.requestId, value.payload);
       }
     } catch (error) {
       const operation = value.type.startsWith("roll.")
         ? "roll"
-        : value.type.startsWith("chat.")
-          ? "chat.attachment"
+        : value.type === "chat.attachment" || value.type === "chat.card"
+          ? value.type
           : "import";
       this.pendingImports.delete(value.requestId);
       this.send(`${operation}.failed`, value.requestId, {
@@ -362,6 +371,20 @@ export class FoundryBridgeSession {
       payload: result,
     });
     this.send("import.completed", requestId, result);
+  }
+
+  private async publishCard(requestId: string, payload: unknown) {
+    if (game.settings.get(MODULE_ID, SETTINGS.rollsEnabled) === false) {
+      throw new Error("Mini Kraken chat messages are disabled in this world.");
+    }
+    if (!isFoundryChatCardPayload(payload)) throw new Error("Invalid card payload.");
+    const result = await publishFoundryCard(payload);
+    this.completedRequests.set(requestId, {
+      completedAt: Date.now(),
+      type: "chat.card.completed",
+      payload: result,
+    });
+    this.send("chat.card.completed", requestId, result);
   }
 
   private async publishAttachment(requestId: string, payload: unknown) {

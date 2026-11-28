@@ -1,4 +1,4 @@
-import { buildEmbedUrl, MODULE_ID, SETTINGS } from "./constants";
+import { buildEmbedUrl, KRAKEN_ICON_CLASS, MODULE_ID, SETTINGS } from "./constants";
 import { FoundryBridgeSession } from "./bridge";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -36,7 +36,7 @@ class MiniKrakenApplicationBase extends FoundryApplicationBase {
     position: { width: 980, height: 760 },
     window: {
       title: "MINI_KRAKEN.Title",
-      icon: "fa-solid fa-book-open",
+      icon: KRAKEN_ICON_CLASS,
       resizable: true,
     },
   };

@@ -22,5 +22,8 @@
   "MINI_KRAKEN.Views.Animator": "Animador de tokens",
   "MINI_KRAKEN.Views.TokenCropper": "Recortador de tokens",
   "MINI_KRAKEN.Views.Home": "Início do Mini Kraken",
-  "MINI_KRAKEN.RollVisibility.Self": "Só para mim"
+  "MINI_KRAKEN.RollVisibility.Self": "Só para mim",
+  "MINI_KRAKEN.Chat.WorldCard": "Carta do Mundo",
+  "MINI_KRAKEN.Chat.Handout": "Handout na mesa",
+  "MINI_KRAKEN.Chat.ResourceCard": "Carta enviada à mesa"
 }
